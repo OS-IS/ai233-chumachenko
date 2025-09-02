@@ -1,0 +1,14 @@
+#!/bin/bash
+
+
+if [[ $# -lt 1 ]]; then
+    echo "Для команди $0 треба вказати параметр"
+    exit 1
+fi
+
+param=$1
+
+if [[ -z "$value" ]]; then
+    echo "Параметр '$param' не знайдено"
+    exit 1
+fi
