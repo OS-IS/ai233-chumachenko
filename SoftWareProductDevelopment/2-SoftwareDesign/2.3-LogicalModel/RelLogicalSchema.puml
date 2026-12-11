@@ -1,0 +1,167 @@
+@startuml
+
+title Логічна схема реляційної БД ПП SafeEngineer-Sleep-Respect
+
+hide circle
+
+entity departments {
+    (PK) department_id
+    --
+    department_name
+}
+
+entity users {
+    (PK) user_id
+    --
+    full_name
+    email_addr
+    mobile_num
+    role_name
+    (FK) department_id
+}
+
+entity regulations {
+    (PK) regulation_id
+    --
+    regulation_code
+    regulation_name
+    revision_date
+    source_addr
+}
+
+entity work_types {
+    (PK) work_type_id
+    --
+    work_type_name
+    (FK) regulation_id
+}
+
+entity explanations {
+    (PK) explanation_id
+    --
+    update_date
+    (FK) work_type_id
+    (FK) safety_officer_id
+}
+
+entity safety_rules {
+    (PK) safety_rule_id
+    --
+    rule_num
+    rule_text
+    (FK) explanation_id
+}
+
+entity illustrations {
+    (PK) illustration_id
+    --
+    caption_text
+    file_addr
+    (FK) explanation_id
+}
+
+entity understanding_tests {
+    (PK) understanding_test_id
+    --
+    (FK) explanation_id
+}
+
+entity questions {
+    (PK) question_id
+    --
+    question_text
+    (FK) understanding_test_id
+}
+
+entity answer_options {
+    (PK) answer_option_id
+    --
+    option_text
+    correct_status
+    (FK) question_id
+}
+
+entity test_results {
+    (PK) test_result_id
+    --
+    correct_tally
+    question_tally
+    pass_date
+    positive_status
+    (FK) engineer_id
+    (FK) understanding_test_id
+}
+
+entity chosen_answers {
+    (PK, FK) test_result_id
+    (PK, FK) answer_option_id
+}
+
+entity engineering_tasks {
+    (PK) engineering_task_id
+    --
+    task_name
+    work_description
+    equipment_list
+    site_addr
+    due_date
+    task_status
+    (FK) work_type_id
+    (FK) engineer_id
+    (FK) manager_id
+}
+
+entity sleep_records {
+    (PK) sleep_record_id
+    --
+    sleep_start
+    sleep_duration
+    (FK) engineer_id
+}
+
+entity sleep_warnings {
+    (PK) sleep_warning_id
+    --
+    creation_time
+    sleep_duration
+    min_duration
+    (FK) engineering_task_id
+}
+
+entity task_reports {
+    (PK) task_report_id
+    --
+    report_text
+    completion_date
+    (FK) engineering_task_id
+}
+
+entity photos {
+    (PK) photo_id
+    --
+    file_addr
+    (FK) task_report_id
+}
+
+departments --{ users
+regulations --{ work_types
+work_types -- explanations
+users --{ explanations : safety_officer_id
+explanations --{ safety_rules
+explanations --{ illustrations
+explanations -- understanding_tests
+understanding_tests --{ questions
+questions --{ answer_options
+users --{ test_results : engineer_id
+understanding_tests --{ test_results
+test_results --{ chosen_answers
+answer_options --{ chosen_answers
+work_types --{ engineering_tasks
+users --{ engineering_tasks : engineer_id
+users --{ engineering_tasks : manager_id
+users --{ sleep_records : engineer_id
+engineering_tasks --{ sleep_warnings
+engineering_tasks -- task_reports
+task_reports --{ photos
+
+@enduml
