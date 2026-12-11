@@ -1,0 +1,76 @@
+@startuml
+title UML-діаграма розгортання ПП SafeEngineer-Sleep-Respect (Mixed Application: MA + RWA + SA)
+
+skinparam defaultFontSize 12
+skinparam nodesep 40
+skinparam ranksep 60
+
+' == Presentation Level (PL, Frontend) ==
+node "Смартфон інженера\n<<device>>\nARM, екран >= 5,5 дюйма, RAM >= 3 ГБ" as phone {
+  node "Android 10+ / iOS 16+\n<<OS>>" as mobos {
+    component "Мобільний застосунок\n\nPL" as mobile
+    database "Локальний кеш\n\nпояснення правил" as cache
+    component "Health Connect\n(дані про сон)" as health
+  }
+}
+
+node "Фітнес-браслет / смарт-годинник\n<<device>>" as band
+
+node "ПК / ноутбук керівника\nта фахівця з охорони праці\n<<device>>\nx86-64, екран >= 1366x768" as pc {
+  node "Windows / macOS / Linux\n<<OS>>" as pcos {
+    node "Веб-браузер\n(Chrome / Firefox / Edge / Safari)" as browser {
+      component "Веб-клієнт SPA\n\nPL" as spa
+    }
+  }
+}
+
+' == Business Level (BL, Backend) ==
+node "Сервер застосунків\n<<device>>\nx86-64, 4 vCPU, 8 ГБ RAM" as appsrv {
+  node "Ubuntu Server 24.04 LTS\n<<OS>>" as appos {
+    node "Docker Engine\n<<execution environment>>" as docker {
+      component "Веб-сервер Nginx\n(HTTPS, TLS 1.2+)\nBL" as nginx
+      component "Сервер застосунків REST API\n\nBL" as api
+    }
+  }
+}
+
+' == Access Level (AL, Backend) ==
+node "Сервер даних\n<<device>>\nx86-64, 200 ГБ SSD" as dbsrv {
+  node "Ubuntu Server 24.04 LTS\n<<OS>>" as dbos {
+    database "СКБД PostgreSQL 16\nAL\n(реляційні дані: задачі, правила,\nтести, порушення, відгуки)" as pg
+    database "Об'єктне сховище MinIO\nAL\n(ілюстрації, фотографії результатів)" as minio
+  }
+}
+
+' == External information services ==
+cloud "Зовнішні інформаційні сервіси" as ext {
+  component "Google Calendar API \n(графік робочих змін, JSON)" as gcal
+  component "API відкритих даних\n(нормативні документи, JSON)" as rada
+  component "Firebase Cloud Messaging\n(push-повідомлення)" as fcm
+}
+
+' -- Передача даних (суцільна лінія) --
+band --> health : дані про сон\n(Bluetooth LE)
+health --> mobile : дані про сон\n(Health Connect API)
+mobile --> cache : дані пояснень правил\n(SQL)
+mobile --> nginx : дані JSON\n(HTTPS)
+spa --> nginx : дані JSON\n(HTTPS)
+api --> pg : дані\n(SQL, JDBC)
+api --> minio : файли\n(S3 API)
+api --> gcal : дані JSON\n(REST, HTTPS)
+api --> rada : дані JSON\n(REST, HTTPS)
+
+' -- Передача управління (пунктирна лінія) --
+nginx ..> api : управління\n(проксування HTTP-запитів)
+api ..> fcm : управління\n(запит на push-повідомлення)
+fcm ..> mobile : управління\n(push-повідомлення)
+
+legend right
+  |= Лінія |= Тип зв'язку |
+  | суцільна стрілка | передача даних |
+  | пунктирна стрілка | передача управління |
+  | PL | рівень представлення (Frontend) |
+  | BL | рівень бізнес-логіки (Backend) |
+  | AL | рівень зберігання даних (Backend) |
+endlegend
+@enduml
