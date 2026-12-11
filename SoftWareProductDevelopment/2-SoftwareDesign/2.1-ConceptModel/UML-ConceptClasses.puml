@@ -1,0 +1,112 @@
+@startuml
+title UML-діаграма концептуальних класів ПП SafeEngineer-Sleep-Respect
+
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+
+' == Користувачі ==
+class "Користувач ПП" as User {
+    ПІБ
+    e-mail
+    номер мобільного телефону
+}
+class "Інженер" as Engineer
+class "Керівник інженерного підрозділу" as Manager
+class "Фахівець з охорони праці" as SafetyOfficer
+class "Інженерний підрозділ" as Department {
+    назва
+}
+
+' == Правила безпеки праці ==
+class "Вид робіт" as WorkType {
+    назва
+}
+class "Нормативний документ" as Regulation {
+    позначення
+    назва
+    дата редакції
+    URL-адреса
+}
+class "Пояснення правил безпеки праці" as Explanation {
+    дата оновлення
+}
+class "Правило безпеки праці" as SafetyRule {
+    порядковий номер
+    текст
+}
+class "Ілюстрація" as Illustration {
+    підпис
+    адреса файлу
+}
+
+' == Тест на розуміння правил ==
+class "Тест на розуміння правил" as UnderstandingTest
+class "Контрольне запитання" as Question {
+    текст
+}
+class "Варіант відповіді" as AnswerOption {
+    текст
+    ознака правильності
+}
+class "Результат тесту на розуміння правил" as TestResult {
+    кількість правильних відповідей
+    загальна кількість запитань
+    дата проходження
+    ознака «позитивний»
+}
+
+' == Інженерні задачі ==
+class "Інженерна задача" as EngineeringTask {
+    назва
+    опис робіт
+    обладнання
+    місце виконання
+    термін виконання
+    стан
+}
+class "Запис про сон" as SleepRecord {
+    дата та час початку
+    тривалість
+}
+class "Попередження про недосипання" as SleepWarning {
+    дата та час створення
+    тривалість сну
+    рекомендована мінімальна тривалість
+}
+class "Опис результату виконання задачі" as TaskReport {
+    текст
+    дата завершення
+}
+class "Фотографія результату" as Photo {
+    адреса файлу
+}
+
+' == Узагальнення ==
+User <|-- Engineer
+User <|-- Manager
+User <|-- SafetyOfficer
+
+' == Іменовані асоціації ==
+User "0..*" -- "1" Department : належить >
+Engineer "1" -- "0..*" EngineeringTask : виконує >
+Manager "1" -- "0..*" EngineeringTask : створює >
+EngineeringTask "0..*" -- "1" WorkType : належить до >
+WorkType "0..*" -- "1" Regulation : регулюється >
+SafetyOfficer "1" -- "0..*" Explanation : створює >
+Explanation "0..1" -- "1" WorkType : пояснює >
+UnderstandingTest "1" -- "1" Explanation : перевіряє розуміння >
+Engineer "1" -- "0..*" TestResult : отримує >
+TestResult "0..*" -- "1" UnderstandingTest : стосується >
+TestResult "0..*" -- "1..*" AnswerOption : містить обрані >
+Engineer "1" -- "0..*" SleepRecord : має >
+SleepWarning "0..*" -- "1" EngineeringTask : стосується >
+
+' == Агрегації ==
+Explanation "1" o-- "1..10" SafetyRule : містить
+Explanation "1" o-- "0..*" Illustration : містить
+UnderstandingTest "1" o-- "1..*" Question : містить
+Question "1" o-- "2..4" AnswerOption : містить
+EngineeringTask "1" o-- "0..1" TaskReport : містить
+TaskReport "1" o-- "0..5" Photo : містить
+@enduml
