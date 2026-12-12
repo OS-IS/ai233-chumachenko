@@ -1,0 +1,32 @@
+# Перевірка норм кодування програмного модуля TypeScript (веб-клієнт React 18)
+# утилітою Biome (https://biomejs.dev/)
+name: Program Code Convention
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  # Експеримент 1: вихідний програмний модуль ProgramCode.ts
+  program-code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run ProgramCode.ts
+        run: node --experimental-strip-types $GITHUB_WORKSPACE/ProgramCode.ts
+      - name: Lint ProgramCode.ts
+        run: npx --yes @biomejs/biome@2.6.10 ci $GITHUB_WORKSPACE/ProgramCode.ts
+
+  # Експеримент 2: змінений програмний модуль ProgramCodeModified.ts
+  program-code-modified:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Lint ProgramCodeModified.ts
+        run: npx --yes @biomejs/biome@2.6.10 ci $GITHUB_WORKSPACE/ProgramCodeModified.ts

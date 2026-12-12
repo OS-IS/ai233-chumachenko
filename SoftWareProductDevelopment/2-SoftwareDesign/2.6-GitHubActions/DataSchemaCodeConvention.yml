@@ -1,0 +1,34 @@
+# Перевірка норм кодування фізичної схеми БД (PostgreSQL) утилітою sqlfluff
+name: Data Schema Code Convention
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  # Експеримент 1: вихідна схема DataSchema.sql
+  data-schema:
+    runs-on: ubuntu-latest
+    steps:
+      # Клонування репозиторію у файлову систему віртуального сервера
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lint DataSchema.sql
+        run: |
+          pip install sqlfluff==4.6.0
+          sqlfluff lint $GITHUB_WORKSPACE/DataSchema.sql --dialect postgres
+
+  # Експеримент 2: змінена схема DataSchemaModified.sql
+  data-schema-modified:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Lint DataSchemaModified.sql
+        run: |
+          pip install sqlfluff==4.6.0
+          sqlfluff lint $GITHUB_WORKSPACE/DataSchemaModified.sql --dialect postgres
