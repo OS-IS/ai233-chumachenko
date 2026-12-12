@@ -1,0 +1,48 @@
+# Виведення версій програмного забезпечення з UML-діаграми розгортання
+# ПП SafeEngineer-Sleep-Respect (лабораторна робота №2)
+name: Print Software Versions
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  # Робота 1: рівень обробки даних (BL) - сервер застосунків
+  business-level:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Print OS version (Ubuntu Server 24.04 LTS)
+        run: |
+          lsb_release -d
+          uname -r
+      - name: Print Java version
+        run: java -version
+      - name: Print Maven version (build tool for Spring Boot 3)
+        run: mvn -version
+      - name: Print Spring Boot version
+        run: |
+          curl -s -H 'Accept: application/json' https://start.spring.io/metadata/client \
+            | jq -r '"Spring Boot (default): " + .bootVersion.default' \
+            || echo "Spring Boot 3 (version metadata unavailable)"
+      - name: Print Docker version
+        run: docker --version
+      - name: Print Nginx version
+        run: nginx -v || docker run --rm nginx:stable nginx -v
+
+  # Робота 2: рівень доступу до даних (AL) - сервер даних
+  # Починається лише після успішного завершення роботи 1
+  access-level:
+    needs: business-level
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Print PostgreSQL 16 version
+        run: docker run --rm postgres:16 postgres --version
+      - name: Print PostgreSQL client version
+        run: psql --version
+      - name: Print MinIO version (object storage)
+        run: docker run --rm minio/minio --version
