@@ -1,0 +1,183 @@
+@startuml
+title UML-діаграма прототипу програмних класів ПП SafeEngineer-Sleep-Respect
+
+hide empty members
+skinparam classAttributeIconSize 0
+
+' == Користувачі ==
+class User {
+    # fullName: string(100)
+    # email: string(100)
+    # mobileNumber: string(13)
+    # department: Department
+}
+
+class Engineer {
+    - tasks: List<EngineeringTask>
+    - testResults: List<TestResult>
+    - sleepRecords: List<SleepRecord>
+    + listAssignedTasks(): List<EngineeringTask>
+    + selectWorkType(workType: WorkType): void
+    + selectTask(task: EngineeringTask): void
+    + calculateSleepDuration(): int
+}
+
+class Manager {
+    - createdTasks: List<EngineeringTask>
+}
+
+class SafetyOfficer {
+    - explanations: List<Explanation>
+}
+
+class Department {
+    - name: string(100)
+    - members: List<User>
+    + listColleagues(engineer: Engineer): List<User>
+}
+
+' == Правила безпеки праці ==
+class WorkType {
+    - name: string(100)
+    - regulation: Regulation
+    - explanation: Explanation
+    + {static} listWorkTypes(): List<WorkType>
+}
+
+class Regulation {
+    - code: string(30)
+    - name: string(300)
+    - revisionDate: date
+    - sourceUrl: string(300)
+    - workTypes: List<WorkType>
+}
+
+class Explanation {
+    - updateDate: date
+    - workType: WorkType
+    - author: SafetyOfficer
+    - rules: List<SafetyRule>
+    - illustrations: List<Illustration>
+    - test: UnderstandingTest
+    + {static} provideExplanation(workType: WorkType): Explanation
+}
+
+class SafetyRule {
+    - ruleNumber: int
+    - text: string(500)
+}
+
+class Illustration {
+    - caption: string(200)
+    - fileUrl: string(300)
+}
+
+' == Тест на розуміння правил ==
+class UnderstandingTest {
+    - explanation: Explanation
+    - questions: List<Question>
+    - results: List<TestResult>
+    + provideQuestions(): List<Question>
+    + acceptAnswers(engineer: Engineer, chosenOptions: List<AnswerOption>): TestResult
+}
+
+class Question {
+    - text: string(500)
+    - options: List<AnswerOption>
+}
+
+class AnswerOption {
+    - text: string(300)
+    - isCorrect: boolean
+}
+
+class TestResult {
+    - correctCount: int
+    - questionCount: int
+    - passDate: date
+    - isPositive: boolean
+    - engineer: Engineer
+    - test: UnderstandingTest
+    - chosenOptions: List<AnswerOption>
+    + evaluateResult(): boolean
+}
+
+' == Інженерні задачі ==
+enum TaskStatus {
+    ASSIGNED
+    IN_PROGRESS
+    POSTPONED
+    COMPLETED
+}
+
+class EngineeringTask {
+    - name: string(200)
+    - workDescription: string(2000)
+    - equipment: string(500)
+    - location: string(300)
+    - dueDate: date
+    - status: TaskStatus
+    - workType: WorkType
+    - executor: Engineer
+    - creator: Manager
+    - warnings: List<SleepWarning>
+    - report: TaskReport
+    + provideTaskDescription(): EngineeringTask
+    + requestStart(engineer: Engineer): void
+    + changeStatusToInProgress(testResult: TestResult): void
+    + acceptReport(report: TaskReport): void
+}
+
+class SleepRecord {
+    - startTime: datetime
+    - durationMinutes: int
+}
+
+class SleepWarning {
+    - creationTime: datetime
+    - sleepDuration: int
+    - minDuration: int = 360
+    - task: EngineeringTask
+    + {static} createWarning(task: EngineeringTask, sleepDuration: int): SleepWarning
+}
+
+class TaskReport {
+    - text: string(2000)
+    - completionDate: date
+    - photos: List<Photo>
+    + shareWithColleagues(): List<User>
+}
+
+class Photo {
+    - fileUrl: string(300)
+}
+
+' == Узагальнення ==
+User <|-- Engineer
+User <|-- Manager
+User <|-- SafetyOfficer
+
+' == Асоціації (кратності з концептуальної діаграми) ==
+User "0..*" -- "1" Department : belongsTo >
+Engineer "1" -- "0..*" EngineeringTask : executes >
+Manager "1" -- "0..*" EngineeringTask : creates >
+EngineeringTask "0..*" -- "1" WorkType : belongsTo >
+WorkType "0..*" -- "1" Regulation : regulatedBy >
+SafetyOfficer "1" -- "0..*" Explanation : creates >
+Explanation "0..1" -- "1" WorkType : explains >
+UnderstandingTest "1" -- "1" Explanation : checksUnderstanding >
+Engineer "1" -- "0..*" TestResult : receives >
+TestResult "0..*" -- "1" UnderstandingTest : relatesTo >
+TestResult "0..*" -- "1..*" AnswerOption : containsChosen >
+Engineer "1" -- "0..*" SleepRecord : has >
+SleepWarning "0..*" -- "1" EngineeringTask : relatesTo >
+EngineeringTask ..> TaskStatus
+
+' == Агрегації ==
+Explanation "1" o-- "1..10" SafetyRule : contains
+Explanation "1" o-- "0..*" Illustration : contains
+UnderstandingTest "1" o-- "1..*" Question : contains
+Question "1" o-- "2..4" AnswerOption : contains
+EngineeringTask "1" o-- "0..1" TaskReport : contains
+TaskReport "1" o-- "0..5" Photo : contains
+@enduml
