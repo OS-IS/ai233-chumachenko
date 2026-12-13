@@ -1,0 +1,65 @@
+@startuml
+title UML-діаграма прецедентів ПП SafeEngineer-Sleep-Respect\n(трансляція з UseCaseDiagram.drawio)
+left to right direction
+skinparam actorStyle default
+
+' == Актори: зацікавлені особи та віртуальний актор ==
+actor "Користувач" as user
+actor "Інженер" as eng
+actor "Керівник інженерного підрозділу" as boss
+actor "Фахівець з охорони праці" as ohs
+
+' == Актори: зовнішні інформаційні сервіси з API ==
+actor "Сервіс даних про сон" as sleepapi <<API>>
+actor "Календарний сервіс" as calapi <<API>>
+actor "Сервіс нормативних документів" as lawapi <<API>>
+
+rectangle "SafeEngineer-Sleep-Respect" {
+  usecase "Авторизувати користувача" as auth
+  usecase "Сформувати графік сну" as sleep
+  usecase "Виконати інженерну задачу" as task
+  usecase "Оцінити інженерний внесок колеги" as rate
+  usecase "Створити інженерну задачу" as newtask
+  usecase "Переглянути статистику порушень" as stats
+  usecase "Зафіксувати порушення безпеки праці" as viol
+  usecase "Імпортувати дані про сон" as impsleep
+  usecase "Імпортувати графік робочих змін" as impcal
+  usecase "Отримати пояснення правил безпеки праці" as explain
+  usecase "Отримати попередження про недосипання" as warn
+  usecase "Переглянути відгуки колег" as feedback
+  usecase "Створити пояснення правил безпеки праці" as mkexpl
+  usecase "Пройти тест на розуміння правил" as test
+  usecase "Отримати нагадування про відпочинок" as remind
+  usecase "Імпортувати нормативний документ" as implaw
+}
+
+' == Узагальнення між акторами ==
+eng --|> user
+boss --|> user
+ohs --|> user
+
+' == Асоціації між акторами та прецедентами ==
+user -- auth
+eng -- sleep
+eng -- remind
+eng -- task
+eng -- rate
+eng -- feedback
+boss -- rate
+boss -- newtask
+boss -- stats
+ohs -- viol
+ohs -- mkexpl
+impsleep -- sleepapi
+impcal -- calapi
+implaw -- lawapi
+
+' == Зв'язки між прецедентами ==
+sleep ..> impsleep : <<include>>
+sleep ..> impcal : <<include>>
+task ..> explain : <<include>>
+explain ..> test : <<include>>
+mkexpl ..> implaw : <<include>>
+remind ..> sleep : <<include>>
+warn ..> task : <<extend>>
+@enduml

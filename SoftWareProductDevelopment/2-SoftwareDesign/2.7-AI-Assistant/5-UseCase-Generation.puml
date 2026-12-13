@@ -1,0 +1,104 @@
+@startuml
+title UML-діаграма прецедентів ПП SafeEngineer-Sleep-Respect\n(генерація за баченням ПП та текстом-розповіддю користувача)
+left to right direction
+
+' == Актори-люди (ліворуч) ==
+actor "Користувач" as User
+actor "Інженер" as Engineer
+actor "Колега-інженер" as Colleague
+actor "Керівник інженерного підрозділу" as Manager
+actor "Фахівець з охорони праці" as Officer
+
+' == Зовнішні інформаційні сервіси з API (праворуч) ==
+actor "Сервіс даних про сон\n" as SleepAPI <<API>>
+actor "Календарний сервіс\n" as CalendarAPI <<API>>
+actor "Сервіс нормативних документів\n" as LawAPI <<API>>
+
+rectangle "SafeEngineer-Sleep-Respect" {
+  usecase "Авторизувати користувача" as UC_Auth
+
+  ' THAT: «пояснення правил безпеки праці для виду робіт»
+  ' Розповідь: «Фахівець ... створює для кожного виду робіт стисле пояснення правил»
+  usecase "Створити пояснення правил\nбезпеки праці" as UC_CreateExpl
+  ' Розповідь: «Фахівець ... отримує актуальний текст нормативного документа»
+  usecase "Імпортувати нормативний\nдокумент" as UC_ImportLaw
+  ' Розповідь: «Інженер ... отримує пояснення правил безпеки праці саме для цього виду робіт»
+  usecase "Отримати пояснення правил\nбезпеки праці" as UC_GetExpl
+  ' THAT: «перевірки розуміння цих правил»; розповідь: «проходить короткий тест»
+  usecase "Пройти тест на розуміння\nправил" as UC_Test
+
+  ' Розповідь: «Керівник ... створює інженерну задачу ... та призначає її»
+  usecase "Створити інженерну задачу" as UC_CreateTask
+  ' THAT: «виконання інженерних задач»; розповідь: «розпочинає виконання інженерної задачі»
+  usecase "Виконати інженерну задачу" as UC_DoTask
+  ' Розповідь: «переглядає перелік призначених задач» – допоміжний (include)
+  usecase "Переглянути перелік\nпризначених задач" as UC_TaskList
+  ' Розповідь: «спав менше 6 годин ... отримує попередження ... та пропозицію перенести задачу»
+  usecase "Відкласти небезпечну задачу\nчерез недосипання" as UC_Postpone
+
+  ' THAT: «формування графіка сну з урахуванням робочих змін»
+  usecase "Сформувати графік сну" as UC_SleepPlan
+  ' Розповідь: «дозволяє отримати дані про свій сон із фітнес-браслета»
+  usecase "Імпортувати дані про сон" as UC_ImportSleep
+  ' Розповідь: «додає графік своїх робочих змін з електронного календаря»
+  usecase "Імпортувати графік\nробочих змін" as UC_ImportShifts
+  ' Розповідь: «за годину до рекомендованого часу відпочинку отримує нагадування»
+  usecase "Отримати нагадування\nпро відпочинок" as UC_Remind
+
+  ' Розповідь: «публікує ... короткий опис отриманого результату»
+  usecase "Опублікувати результат\nінженерної задачі" as UC_Publish
+  ' THAT: «оцінювання інженерного внеску колегами»; розповідь: «залишає Online-відгук з оцінкою»
+  usecase "Оцінити інженерний внесок" as UC_Rate
+  ' Розповідь: «підтверджує найкращі інженерні внески»
+  usecase "Підтвердити найкращі\nінженерні внески" as UC_Confirm
+  ' Розповідь: «отримує Online-повідомлення про нові відгуки та переглядає оцінки»
+  usecase "Отримати оцінку свого\nінженерного внеску" as UC_GetRating
+
+  ' Розповідь: «фіксує виявлені порушення правил безпеки праці в Online-журналі»
+  usecase "Зафіксувати порушення\nбезпеки праці" as UC_Violation
+  ' Розповідь: «щомісяця переглядає статистику порушень, щоб перевірити, чи зменшилась їх кількість»
+  usecase "Перевірити досягнення мети\nза статистикою порушень" as UC_Stats
+}
+
+' == Узагальнення акторів ==
+Engineer --|> User
+Colleague --|> Engineer
+Manager --|> User
+Officer --|> User
+
+' == Асоціації акторів з прецедентами ==
+Officer -- UC_CreateExpl
+Officer -- UC_Violation
+Engineer -- UC_DoTask
+Engineer -- UC_SleepPlan
+Engineer -- UC_Remind
+Engineer -- UC_Publish
+Engineer -- UC_GetRating
+Colleague -- UC_Rate
+Manager -- UC_CreateTask
+Manager -- UC_Confirm
+Manager -- UC_Stats
+UC_ImportLaw -- LawAPI
+UC_ImportSleep -- SleepAPI
+UC_ImportShifts -- CalendarAPI
+
+' == include: допоміжні прецеденти, без яких задачу вирішити складно ==
+UC_CreateExpl ..> UC_Auth : <<include>>
+UC_DoTask ..> UC_Auth : <<include>>
+UC_SleepPlan ..> UC_Auth : <<include>>
+UC_Rate ..> UC_Auth : <<include>>
+UC_CreateTask ..> UC_Auth : <<include>>
+UC_Violation ..> UC_Auth : <<include>>
+UC_CreateExpl ..> UC_ImportLaw : <<include>>
+UC_DoTask ..> UC_TaskList : <<include>>
+UC_DoTask ..> UC_GetExpl : <<include>>
+UC_GetExpl ..> UC_Test : <<include>>
+UC_SleepPlan ..> UC_ImportSleep : <<include>>
+UC_SleepPlan ..> UC_ImportShifts : <<include>>
+UC_Remind ..> UC_SleepPlan : <<include>>
+UC_Rate ..> UC_Publish : <<include>>
+
+' == extend: альтернативні дії ==
+UC_Postpone ..> UC_DoTask : <<extend>>
+UC_Confirm ..> UC_Rate : <<extend>>
+@enduml
